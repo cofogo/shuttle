@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/cofogo/cofogo-cli/internal/shuttle/internal/engine"
+	"github.com/cofogo/shuttle/internal/engine"
 )
 
 // Pusher is now a generic struct that is type-safe.

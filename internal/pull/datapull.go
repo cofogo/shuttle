@@ -6,7 +6,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/cofogo/cofogo-cli/internal/shuttle/internal/engine"
+	"github.com/cofogo/shuttle/internal/engine"
 )
 
 type DataPull[T any] struct {

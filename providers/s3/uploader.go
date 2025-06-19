@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 
 	"github.com/aws/aws-sdk-go-v2/service/s3"
-	"github.com/cofogo/cofogo-cli/internal/shuttle/internal/push"
+	"github.com/cofogo/shuttle/internal/push"
 )
 
 // UploadInput is the specific, type-safe data structure that the Uploader expects.

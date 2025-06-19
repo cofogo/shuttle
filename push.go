@@ -1,6 +1,6 @@
 package shuttle
 
-import "github.com/cofogo/cofogo-cli/internal/shuttle/internal/push"
+import "github.com/cofogo/shuttle/internal/push"
 
 // ResourceProvider[T] fetches the resources of type T for each WorkItem.
 type ResourceProvider[T any] = push.ResourceProvider[T]

@@ -1,6 +1,6 @@
 package shuttle
 
-import "github.com/cofogo/cofogo-cli/internal/shuttle/internal/engine"
+import "github.com/cofogo/shuttle/internal/engine"
 
 // Engine is the workflow engine orchestration type.
 // Alias to engine.Engine to expose it at the module root.

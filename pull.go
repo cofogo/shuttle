@@ -1,6 +1,6 @@
 package shuttle
 
-import "github.com/cofogo/cofogo-cli/internal/shuttle/internal/pull"
+import "github.com/cofogo/shuttle/internal/pull"
 
 // PullDataSource defines a source from which to fetch raw data.
 type PullDataSource = pull.DataSource

@@ -3,7 +3,7 @@ package push
 import (
 	"context"
 
-	"github.com/cofogo/cofogo-cli/internal/shuttle/internal/engine"
+	"github.com/cofogo/shuttle/internal/engine"
 )
 
 type Resource[T any] struct {
