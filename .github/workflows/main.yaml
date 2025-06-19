@@ -19,7 +19,7 @@ jobs:
           go-version: "1.22"
 
       - name: Run Go tests
-        run: go test ./...
+        run: go test ./... -v
         env:
           CGO_ENABLED: 0
 

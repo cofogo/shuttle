@@ -4,8 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
-	"log"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -18,10 +16,6 @@ type actionFunc func(ctx context.Context) error
 
 func (f actionFunc) Run(ctx context.Context) error {
 	return f(ctx)
-}
-
-func testLogger() *log.Logger {
-	return log.New(io.Discard, "", 0)
 }
 
 func TestEngine_RunSingleJob(t *testing.T) {
@@ -103,7 +97,7 @@ func TestEngine_RespectsMaxConcurrency(t *testing.T) {
 	e.Concurrency = concurrency
 
 	var jobs []engine.Job
-	for i := 0; i < 10; i++ {
+	for i := range jobs {
 		name := fmt.Sprintf("job-%d", i)
 		jobs = append(jobs, engine.Job{
 			Name: name,
