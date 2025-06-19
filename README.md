@@ -16,7 +16,7 @@
 
 ## 📦 Packages
 
-### `shuttle`
+### `shuttle` (root)
 
 Re-exports core types and constructors for easier use:
 
@@ -126,9 +126,125 @@ err := engine.Run(ctx, jobs)
 
 ---
 
+## 📂 Project Structure
+
+```
+shuttle/
+├── internal/
+│   ├── engine/   // Core engine, job model, processor
+│   ├── pull/     // Generic data ingestion
+│   └── push/     // Generic resource pushing
+├── s3shuttle/    // S3 uploader implementation
+└── shuttle/      // Public API surface (re-exports)
+```
+
+---
+
 ## 🚀 Use Cases
 
 - ETL pipelines (extract, transform, load)
 - File processing and uploads
 - Data ingestion and validation flows
 - Distributed task runners with dependencies
+
+## 💡 Examples
+
+### Pulling Data from an API
+
+```go
+employeeAction := shuttle.NewDataPull(
+    "Employees",
+    &parsers.EmployeeDataSource{ReqClient: s.reqClient},
+    &parsers.EmployeeParser{},
+    &parsers.EmployeePersister{Queries: s.dbClient.Queries},
+)
+
+workstationAction := shuttle.NewDataPull(
+    "Workstations",
+    &parsers.WorkstationDataSource{ReqClient: s.reqClient},
+    &parsers.WorkstationParser{},
+    &parsers.WorkstationPersister{Queries: s.dbClient.Queries},
+)
+
+jobs := []shuttle.Job{
+    {Name: "import-employees", Action: employeeAction},
+    {Name: "import-workstations", Action: workstationAction},
+}
+
+err := shuttle.NewEngine().Run(ctx, jobs)
+```
+
+---
+
+### Pushing Files and Data
+
+```go
+s3Uploader, _ := s3shuttle.NewUploader(ctx, s3shuttle.Config{...})
+fileItemProcessor := shuttle.NewPusher(fileProvider, s3Uploader, fileStateHandler)
+dataItemProcessor := shuttle.NewPusher(payloadProvider, dataPoster, dataStateHandler)
+
+filePushAction := shuttle.NewProcessor(fileJobProvider, fileItemProcessor, maxConcurrentUploads)
+dataPushAction := shuttle.NewProcessor(dataJobProvider, dataItemProcessor, maxConcurrentDataUploads)
+
+jobs := []shuttle.Job{
+    {Name: "push-files", Action: filePushAction},
+    {Name: "push-data", Action: dataPushAction, DependsOn: []string{"push-files"}},
+}
+
+err := shuttle.NewEngine().Run(ctx, jobs)
+```
+
+---
+
+### Implementing Interfaces
+
+#### DataSource, Parser, and Persister
+
+```go
+type EmployeeDataSource struct {
+    ReqClient *httpmtls.Client
+}
+func (s *EmployeeDataSource) Fetch(ctx context.Context) ([]byte, error) {
+    return s.ReqClient.Get(ctx, "/employees")
+}
+
+type EmployeeParser struct{}
+func (p *EmployeeParser) Parse(data []byte) ([]EmployeeRecord, error) {
+    var list []EmployeeRecord
+    err := json.Unmarshal(data, &list)
+    return list, err
+}
+
+type EmployeePersister struct {
+    Queries *sqlc.Queries
+}
+func (p *EmployeePersister) Persist(ctx context.Context, emp EmployeeRecord) error {
+    return p.Queries.InsertOrUpdateEmployee(ctx, ...)
+}
+```
+
+#### Resource Provider & Processor
+
+```go
+type FileResourceProvider struct { Service *Service }
+func (p *FileResourceProvider) GetResources(ctx context.Context, item shuttle.WorkItem) ([]shuttle.Resource[s3shuttle.UploadInput], error) {
+    // Read files from disk, convert to UploadInput
+    return []shuttle.Resource[s3shuttle.UploadInput]{ ... }, nil
+}
+
+type APIResourceProcessor struct { ReqClient *httpmtls.Client }
+func (p *APIResourceProcessor) ProcessResource(ctx context.Context, resource shuttle.Resource[models.ItemData]) error {
+    _, err := p.ReqClient.Post(ctx, "/item", resource.Data)
+    return err
+}
+```
+
+#### State Handlers
+
+```go
+type FileUploadStateHandler struct{ Service *Service }
+func (h *FileUploadStateHandler) OnWorkItemStart(ctx context.Context, item shuttle.WorkItem) error {
+    id, _ := strconv.ParseInt(item.ID(), 10, 64)
+    return h.Service.claimForImageUpload(ctx, id)
+}
+```
