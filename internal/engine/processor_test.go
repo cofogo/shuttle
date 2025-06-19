@@ -34,13 +34,9 @@ func (p *countingProcessor) Process(ctx context.Context, item engine.WorkItem) e
 
 func TestProcessor_Success(t *testing.T) {
 	var count int32
-	proc := engine.NewProcessor(
-		&mockJobProvider{},
-		&countingProcessor{count: &count},
-		2,
-	)
-
-	if err := proc.Run(context.Background()); err != nil {
+	proc := engine.NewProcessor(&mockJobProvider{}, &countingProcessor{count: &count}, 2)
+	err := proc.Run(context.Background())
+	if err != nil {
 		t.Errorf("expected success, got error: %v", err)
 	}
 	if count != 2 {
@@ -50,14 +46,37 @@ func TestProcessor_Success(t *testing.T) {
 
 func TestProcessor_Failure(t *testing.T) {
 	var count int32
-	proc := engine.NewProcessor(
-		&mockJobProvider{},
-		&countingProcessor{count: &count, fail: true},
-		2,
-	)
-
+	proc := engine.NewProcessor(&mockJobProvider{}, &countingProcessor{count: &count, fail: true}, 2)
 	err := proc.Run(context.Background())
 	if err == nil {
 		t.Errorf("expected error, got nil")
+	}
+}
+
+type failingJobProvider struct{}
+
+func (f *failingJobProvider) GetPendingJobs(ctx context.Context) ([]engine.WorkItem, error) {
+	return nil, errors.New("job provider failure")
+}
+
+type failingProcessor struct{}
+
+func (f *failingProcessor) Process(ctx context.Context, item engine.WorkItem) error {
+	return errors.New("processing failure")
+}
+
+func TestProcessor_FailsIfJobProviderErrors(t *testing.T) {
+	proc := engine.NewProcessor(&failingJobProvider{}, &failingProcessor{}, 1)
+	err := proc.Run(context.Background())
+	if err == nil {
+		t.Fatal("expected job provider error, got nil")
+	}
+}
+
+func TestProcessor_FailsIfItemProcessingFails(t *testing.T) {
+	proc := engine.NewProcessor(&mockJobProvider{}, &failingProcessor{}, 1)
+	err := proc.Run(context.Background())
+	if err == nil {
+		t.Fatal("expected processor error, got nil")
 	}
 }

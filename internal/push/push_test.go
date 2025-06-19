@@ -2,6 +2,7 @@ package push_test
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	"github.com/cofogo/shuttle/internal/engine"
@@ -18,9 +19,7 @@ func (p *mockProvider) GetResources(ctx context.Context, item engine.WorkItem) (
 	return []string{"data"}, nil
 }
 
-type mockProcessor struct {
-	called *bool
-}
+type mockProcessor struct{ called *bool }
 
 func (p *mockProcessor) ProcessResource(ctx context.Context, r string) error {
 	*p.called = true
@@ -47,5 +46,25 @@ func TestPusher_Process(t *testing.T) {
 	}
 	if !called {
 		t.Errorf("expected processor to be called")
+	}
+}
+
+type failStateHandler struct{}
+
+func (s *failStateHandler) OnWorkItemStart(ctx context.Context, item engine.WorkItem) error {
+	return errors.New("start denied")
+}
+
+func (s *failStateHandler) OnWorkItemComplete(ctx context.Context, item engine.WorkItem) error {
+	return nil
+}
+func (s *failStateHandler) OnWorkItemFailed(ctx context.Context, item engine.WorkItem, err error) {}
+
+func TestPusher_StateHandlerBlocksStart(t *testing.T) {
+	called := false
+	pusher := push.NewPusher(&mockProvider{}, &mockProcessor{called: &called}, &failStateHandler{})
+	err := pusher.Process(context.Background(), testItem{id: "blocked"})
+	if err == nil {
+		t.Error("expected failure from state handler start")
 	}
 }
