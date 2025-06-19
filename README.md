@@ -126,20 +126,6 @@ err := engine.Run(ctx, jobs)
 
 ---
 
-## 📂 Project Structure
-
-```
-shuttle/
-├── internal/
-│   ├── engine/   // Core engine, job model, processor
-│   ├── pull/     // Generic data ingestion
-│   └── push/     // Generic resource pushing
-├── s3shuttle/    // S3 uploader implementation
-└── shuttle/      // Public API surface (re-exports)
-```
-
----
-
 ## 🚀 Use Cases
 
 - ETL pipelines (extract, transform, load)
