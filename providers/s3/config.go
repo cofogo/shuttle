@@ -7,7 +7,7 @@ type Config struct {
 	MaxConcurrentUploads int // if ≤0, a sensible default will be used
 }
 
-type FileData struct {
+type UploadInput struct {
 	FilePath string
 	S3Key    string
 }

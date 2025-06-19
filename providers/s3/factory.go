@@ -11,10 +11,14 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 )
 
-// Uploader manages concurrent uploads to S3.
+type uploaderAPI interface {
+	Upload(ctx context.Context, input *s3.PutObjectInput, opts ...func(*manager.Uploader)) (*manager.UploadOutput, error)
+}
+
+// Uploader implements push.ObjectUploader[UploadInput]
 type Uploader struct {
 	Bucket    string
-	uploader  *manager.Uploader
+	uploader  uploaderAPI
 	logger    *log.Logger
 	semaphore chan struct{}
 }

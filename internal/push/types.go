@@ -6,16 +6,12 @@ import (
 	"github.com/cofogo/shuttle/internal/engine"
 )
 
-type Resource[T any] struct {
-	Data T
-}
-
 type ResourceProvider[T any] interface {
-	GetResources(ctx context.Context, item engine.WorkItem) ([]Resource[T], error)
+	GetResources(ctx context.Context, item engine.WorkItem) ([]T, error)
 }
 
 type ResourceProcessor[T any] interface {
-	ProcessResource(ctx context.Context, resource Resource[T]) error
+	ProcessResource(ctx context.Context, resource T) error
 }
 
 type ItemProcessor interface {

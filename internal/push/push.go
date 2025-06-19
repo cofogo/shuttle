@@ -46,7 +46,7 @@ func (p *Pusher[T]) Process(ctx context.Context, item engine.WorkItem) error {
 	for _, resource := range resources {
 		wg.Add(1)
 		// The `r` variable is now correctly inferred as type Resource[T].
-		go func(r Resource[T]) {
+		go func(r T) {
 			defer wg.Done()
 			if err := p.Processor.ProcessResource(ctx, r); err != nil {
 				errCh <- fmt.Errorf("failed to process resource: %w", err)

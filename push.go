@@ -8,9 +8,6 @@ type ResourceProvider[T any] = push.ResourceProvider[T]
 // ResourceProcessor[T] processes each resource of type T.
 type ResourceProcessor[T any] = push.ResourceProcessor[T]
 
-// Resource[T] is the concrete resource type returned by a ResourceProvider.
-type Resource[T any] = push.Resource[T]
-
 // StateHandler reacts to lifecycle events of each WorkItem.
 type StateHandler = push.StateHandler
 
