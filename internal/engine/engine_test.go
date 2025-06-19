@@ -96,10 +96,10 @@ func TestEngine_RespectsMaxConcurrency(t *testing.T) {
 	e := engine.NewEngine()
 	e.Concurrency = concurrency
 
-	var jobs []engine.Job
+	jobs := make([]engine.Job, 10)
 	for i := range jobs {
 		name := fmt.Sprintf("job-%d", i)
-		jobs = append(jobs, engine.Job{
+		jobs[i] = engine.Job{
 			Name: name,
 			Action: actionFunc(func(ctx context.Context) error {
 				n := atomic.AddInt32(&currentRunning, 1)
@@ -114,7 +114,7 @@ func TestEngine_RespectsMaxConcurrency(t *testing.T) {
 				atomic.AddInt32(&currentRunning, -1)
 				return nil
 			}),
-		})
+		}
 	}
 
 	err := e.Run(context.Background(), jobs)
